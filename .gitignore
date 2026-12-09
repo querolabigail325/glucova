@@ -1,0 +1,44 @@
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Flutter and Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+build/
+coverage/
+
+# Android
+.gradle/
+local.properties
+key.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+
+# Node.js and NestJS
+node_modules/
+dist/
+*.log
+
+# Database
+postgres_data/
+*.dump
+*.backup
+
+# IDE
+.idea/
+.vscode/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
