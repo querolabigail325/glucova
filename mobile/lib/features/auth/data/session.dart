@@ -92,7 +92,7 @@ class Session extends ChangeNotifier {
           return 'Demasiados intentos. Intenta más tarde.';
       }
       if (e.response == null)
-  return 'No se pudo conectar al servidor. Verifica NestJS y la conexión Wi-Fi.';
+        return 'No se pudo conectar al servidor. Verifica NestJS y la conexión Wi-Fi.';
     }
     return 'No se pudo completar la operación.';
   }

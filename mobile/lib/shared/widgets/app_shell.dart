@@ -5,18 +5,28 @@ class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.location, required this.child});
   final String location;
   final Widget child;
-  static const paths = ['/dashboard', '/records', '/products', '/profile'];
+  static const paths = [
+    '/dashboard',
+    '/records',
+    '/medications',
+    '/products',
+    '/profile',
+  ];
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(child: child),
     bottomNavigationBar: NavigationBar(
-      selectedIndex: paths.indexOf(location).clamp(0, 3).toInt(),
+      selectedIndex: paths.indexOf(location).clamp(0, 4).toInt(),
       onDestinationSelected: (index) => context.go(paths[index]),
       destinations: const [
         NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Inicio'),
         NavigationDestination(
           icon: Icon(Icons.monitor_heart_outlined),
           label: 'Registros',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.medication_outlined),
+          label: 'Medicamentos',
         ),
         NavigationDestination(
           icon: Icon(Icons.qr_code_scanner),
