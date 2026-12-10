@@ -1,3 +1,5 @@
+import '../../features/products/products_screen.dart';
+import '../../features/tracking/tracking_screen.dart';
 import '../../features/auth/data/session.dart';
 
 import 'package:flutter/material.dart';
@@ -47,17 +49,15 @@ final appRouter = GoRouter(
         ),
         GoRoute(
           path: '/records',
-          builder: (context, state) => const PendingScreen(
-            title: 'Registros',
-            icon: Icons.monitor_heart_outlined,
-          ),
+          builder: (context, state) => const TrackingScreen(),
+        ),
+        GoRoute(
+          path: '/medications',
+          builder: (context, state) => const TrackingScreen(reminders: true),
         ),
         GoRoute(
           path: '/products',
-          builder: (context, state) => const PendingScreen(
-            title: 'Productos',
-            icon: Icons.qr_code_scanner,
-          ),
+          builder: (context, state) => const ProductsScreen(),
         ),
         GoRoute(
           path: '/profile',
