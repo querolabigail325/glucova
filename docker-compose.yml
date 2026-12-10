@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: glucova
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: glucova
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - glucova_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U glucova -d glucova']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  glucova_db:
