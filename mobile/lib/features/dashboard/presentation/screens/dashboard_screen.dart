@@ -165,6 +165,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     route: '/products',
   );
 
+  Widget nutritionOption() => option(
+    icon: Icons.restaurant_menu,
+    title: 'Nutrición',
+    subtitle: 'Alimentación y aprendizaje',
+    route: '/nutrition',
+  );
   Widget profileOption() => option(
     icon: Icons.health_and_safety_outlined,
     title: 'Perfil de salud',
@@ -340,6 +346,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   if (goal == 'PREVENTION') ...[
                     productsOption(),
+                    nutritionOption(),
                     profileOption(),
                     glucoseOption(),
                     medicationOption(),
@@ -347,11 +354,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     medicationOption(),
                     glucoseOption(),
                     productsOption(),
+                    nutritionOption(),
                     profileOption(),
                   ] else ...[
                     glucoseOption(),
                     medicationOption(),
                     productsOption(),
+                    nutritionOption(),
                     profileOption(),
                   ],
                 ],
