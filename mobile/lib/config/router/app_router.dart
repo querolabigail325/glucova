@@ -15,6 +15,8 @@ import '../../features/profile/presentation/screens/health_profile_screen.dart';
 import '../../features/products/products_screen.dart';
 import '../../features/tracking/tracking_screen.dart';
 
+import '../../features/nutrition/presentation/screens/nutrition_screen.dart';
+
 import '../../shared/widgets/app_shell.dart';
 
 final appRouter = GoRouter(
@@ -92,6 +94,11 @@ final appRouter = GoRouter(
         GoRoute(
           path: '/products',
           builder: (context, state) => const ProductsScreen(),
+        ),
+
+        GoRoute(
+          path: '/nutrition',
+          builder: (context, state) => const NutritionScreen(),
         ),
 
         GoRoute(
