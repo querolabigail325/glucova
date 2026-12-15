@@ -7,6 +7,21 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum DiabetesStatus {
+  TYPE_1
+  TYPE_2
+  GESTATIONAL
+  PREDIABETES
+  NO_DIAGNOSIS
+  UNKNOWN
+}
+
+enum HealthGoal {
+  MONITORING
+  CONTROL
+  PREVENTION
+}
+
 model User {
   id             String               @id @default(uuid())
   name           String
@@ -16,6 +31,18 @@ model User {
   updatedAt      DateTime             @updatedAt
   glucoseRecords GlucoseRecord[]
   reminders      MedicationReminder[]
+  healthProfile  HealthProfile?
+}
+
+model HealthProfile {
+  id             String         @id @default(uuid())
+  userId         String         @unique
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  diabetesStatus DiabetesStatus
+  healthGoal     HealthGoal
+  familyHistory  Boolean?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 }
 
 model GlucoseRecord {

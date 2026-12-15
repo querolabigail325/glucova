@@ -49,7 +49,7 @@ class WelcomeScreen extends StatelessWidget {
                 child: const Text('Crear cuenta'),
               ),
               const Text(
-                'Prototipo educativo · Sin datos reales',
+                'Version de evaluacion · Sin datos reales',
                 textAlign: TextAlign.center,
               ),
             ],

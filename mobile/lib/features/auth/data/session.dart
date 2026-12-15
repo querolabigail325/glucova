@@ -17,23 +17,51 @@ class Session extends ChangeNotifier {
             ),
           ),
       storage = storage ?? const FlutterSecureStorage();
+
   final Dio api;
   final FlutterSecureStorage storage;
+
   Map<String, dynamic>? user;
+
   bool ready = false;
+  bool needsHealthSetup = false;
+
   String? startupError;
+
   bool get signedIn => user != null;
+
+  String get userName {
+    final name = user?['name']?.toString().trim() ?? '';
+    return name.isEmpty ? 'Usuario' : name;
+  }
+
+  void updateUser(Map<String, dynamic> updatedUser) {
+    user = updatedUser;
+    notifyListeners();
+  }
+
+  void finishHealthSetup() {
+    needsHealthSetup = false;
+    notifyListeners();
+  }
+
   Future<void> restore() async {
     ready = false;
     startupError = null;
+    user = null;
+    needsHealthSetup = false;
+
     notifyListeners();
+
     try {
       final token = await storage.read(key: 'access_token');
+
       if (token != null) {
         final response = await api.get<Map<String, dynamic>>(
           '/auth/me',
           options: Options(headers: {'Authorization': 'Bearer $token'}),
         );
+
         user = response.data!;
       }
     } on DioException catch (e) {
@@ -63,19 +91,28 @@ class Session extends ChangeNotifier {
         if (name != null) 'name': name,
       },
     );
+
     final data = response.data!;
+
     await storage.write(
       key: 'access_token',
       value: data['accessToken'] as String,
     );
+
     user = Map<String, dynamic>.from(data['user'] as Map);
+
+    needsHealthSetup = name != null;
+
     notifyListeners();
   }
 
   Future<void> logout() async {
     await storage.delete(key: 'access_token');
+
     user = null;
     startupError = null;
+    needsHealthSetup = false;
+
     notifyListeners();
   }
 
@@ -91,9 +128,13 @@ class Session extends ChangeNotifier {
         case 429:
           return 'Demasiados intentos. Intenta más tarde.';
       }
-      if (e.response == null)
-        return 'No se pudo conectar al servidor. Verifica NestJS y la conexión Wi-Fi.';
+
+      if (e.response == null) {
+        return 'No se pudo conectar al servidor. '
+            'Verifica tu conexión e intenta nuevamente.';
+      }
     }
+
     return 'No se pudo completar la operación.';
   }
 }

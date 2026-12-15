@@ -132,7 +132,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
               : 'Registros de glucosa',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
-        const Text('Demostración: utiliza únicamente datos ficticios.'),
+        const Text('Utiliza datos ficticios durante la evaluación.'),
         if (widget.reminders)
           const Text(
             'Horarios guardados; todavía no se envían notificaciones.',
@@ -281,11 +281,7 @@ class _TrackingDialogState extends State<_TrackingDialog> {
   );
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(
-      widget.reminders
-          ? 'Medicamento de prueba'
-          : 'Registro de glucosa de prueba',
-    ),
+    title: Text(widget.reminders ? 'Medicamento' : 'Registro de glucosa'),
     content: SingleChildScrollView(
       child: Form(
         key: form,
@@ -297,7 +293,7 @@ class _TrackingDialogState extends State<_TrackingDialog> {
               decoration: InputDecoration(
                 labelText: widget.reminders
                     ? 'Nombre del medicamento'
-                    : 'Glucosa de prueba (mg/dL)',
+                    : 'Glucosa (mg/dL)',
               ),
               keyboardType: widget.reminders
                   ? TextInputType.text
@@ -326,9 +322,7 @@ class _TrackingDialogState extends State<_TrackingDialog> {
             if (!widget.reminders) ...[
               TextFormField(
                 controller: notes,
-                decoration: const InputDecoration(
-                  labelText: 'Observaciones ficticias',
-                ),
+                decoration: const InputDecoration(labelText: 'Observaciones'),
                 validator: (v) =>
                     (v?.length ?? 0) > 500 ? 'Máximo 500 caracteres' : null,
               ),
