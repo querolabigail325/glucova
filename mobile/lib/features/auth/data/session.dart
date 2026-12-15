@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../../core/notifications/reminder_sync_service.dart';
+
 class Session extends ChangeNotifier {
   Session({Dio? client, FlutterSecureStorage? storage})
     : api =
@@ -28,6 +30,8 @@ class Session extends ChangeNotifier {
 
   String? startupError;
 
+  int _sessionVersion = 0;
+
   bool get signedIn => user != null;
 
   String get userName {
@@ -45,7 +49,47 @@ class Session extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> syncReminders() async {
+    final userId = user?['id'];
+    final version = _sessionVersion;
+
+    if (userId == null) return;
+
+    try {
+      final token = await storage.read(key: 'access_token');
+
+      if (token == null) return;
+
+      final response = await api.get(
+        '/tracking/reminders',
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
+      );
+
+      if (_sessionVersion != version || user?['id'] != userId) {
+        return;
+      }
+
+      final records = (response.data as List)
+          .map((item) => Map<String, dynamic>.from(item as Map))
+          .toList();
+
+      await reminderSyncService.synchronize(records);
+    } catch (_) {
+      debugPrint('No se pudieron sincronizar los recordatorios.');
+    }
+  }
+
+  Future<void> clearReminders() async {
+    try {
+      await reminderSyncService.clear();
+    } catch (_) {
+      debugPrint('No se pudieron cancelar los recordatorios.');
+    }
+  }
+
   Future<void> restore() async {
+    _sessionVersion++;
+
     ready = false;
     startupError = null;
     user = null;
@@ -63,10 +107,15 @@ class Session extends ChangeNotifier {
         );
 
         user = response.data!;
+
+        await syncReminders();
+      } else {
+        await clearReminders();
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 401) {
         await storage.delete(key: 'access_token');
+        await clearReminders();
       } else {
         startupError = message(e);
       }
@@ -85,14 +134,14 @@ class Session extends ChangeNotifier {
   }) async {
     final response = await api.post<Map<String, dynamic>>(
       name == null ? '/auth/login' : '/auth/register',
-      data: {
-        'email': email,
-        'password': password,
-        if (name != null) 'name': name,
-      },
+      data: {'email': email, 'password': password, 'name': ?name},
     );
 
     final data = response.data!;
+
+    _sessionVersion++;
+
+    await clearReminders();
 
     await storage.write(
       key: 'access_token',
@@ -103,17 +152,24 @@ class Session extends ChangeNotifier {
 
     needsHealthSetup = name != null;
 
+    await syncReminders();
+
     notifyListeners();
   }
 
   Future<void> logout() async {
-    await storage.delete(key: 'access_token');
+    _sessionVersion++;
 
     user = null;
     startupError = null;
     needsHealthSetup = false;
 
-    notifyListeners();
+    try {
+      await storage.delete(key: 'access_token');
+    } finally {
+      await clearReminders();
+      notifyListeners();
+    }
   }
 
   static String message(Object e) {

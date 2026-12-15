@@ -57,11 +57,12 @@ model GlucoseRecord {
 }
 
 model MedicationReminder {
-  id     String @id @default(uuid())
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name   String
-  time   String
+  id      String  @id @default(uuid())
+  userId  String
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name    String
+  time    String
+  enabled Boolean @default(false)
 
   @@index([userId])
 }
