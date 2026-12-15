@@ -42,3 +42,6 @@ Thumbs.db
 
 # Temporary files
 *.tmp
+
+# Archivos comprimidos de desarrollo
+*.zip
